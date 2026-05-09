@@ -1,0 +1,188 @@
+{
+  "name": "commitmuse",
+  "publisher": "pledgeuai",
+  "displayName": "CommitMuse",
+  "description": "AI-powered Git change summarizer and commit message generator.",
+  "version": "0.0.1",
+  "icon": "media/commitmuse.png",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/15891476010/CommitMuse.git"
+  },
+  "homepage": "https://github.com/15891476010/CommitMuse#readme",
+  "bugs": {
+    "url": "https://github.com/15891476010/CommitMuse/issues"
+  },
+  "keywords": [
+    "ai",
+    "git",
+    "commit",
+    "commit-message",
+    "source-control",
+    "openai",
+    "vscode-extension"
+  ],
+  "engines": {
+    "vscode": "^1.118.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:commitmuse.generateCommitMessage",
+    "onCommand:commitmuse.generateCommitMessageToScmInput",
+    "onCommand:commitmuse.openSettings",
+    "onCommand:commitmuse.testEndpoint",
+    "onView:commitmuse.settingsView"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "commitmuse.generateCommitMessage",
+        "title": "CommitMuse: \u751f\u6210\u63d0\u4ea4\u4fe1\u606f"
+      },
+      {
+        "command": "commitmuse.generateCommitMessageToScmInput",
+        "title": "CommitMuse: \u586b\u5165\u63d0\u4ea4\u4fe1\u606f",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "commitmuse.openSettings",
+        "title": "CommitMuse: \u6253\u5f00\u914d\u7f6e"
+      },
+      {
+        "command": "commitmuse.testEndpoint",
+        "title": "CommitMuse: \u6d4b\u8bd5 AI \u63a5\u53e3"
+      }
+    ],
+    "menus": {
+      "scm/title": [
+        {
+          "command": "commitmuse.generateCommitMessageToScmInput",
+          "group": "navigation@1"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "commitmuse",
+          "title": "CommitMuse",
+          "icon": "media/commitmuse.svg"
+        }
+      ]
+    },
+    "views": {
+      "commitmuse": [
+        {
+          "id": "commitmuse.settingsView",
+          "name": "\u914d\u7f6e",
+          "type": "webview"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CommitMuse",
+      "properties": {
+        "commitmuse.apiEndpoint": {
+          "type": "string",
+          "default": "",
+          "description": "AI endpoint used to generate Git commit messages."
+        },
+        "commitmuse.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Optional API key sent as a Bearer token. Prefer VS Code user settings and do not commit it."
+        },
+        "commitmuse.model": {
+          "type": "string",
+          "default": "",
+          "description": "Optional model name sent to the AI endpoint."
+        },
+        "commitmuse.requestFormat": {
+          "type": "string",
+          "enum": [
+            "simple",
+            "openaiCompatible"
+          ],
+          "default": "simple",
+          "description": "Request body format. simple sends { prompt, model }. openaiCompatible sends chat completions style messages."
+        },
+        "commitmuse.useDefaultPrompt": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include CommitMuse built-in prompt instructions."
+        },
+        "commitmuse.outputLanguage": {
+          "type": "string",
+          "enum": [
+            "zh-CN",
+            "en",
+            "zh-TW"
+          ],
+          "default": "zh-CN",
+          "description": "Output language for generated explanations and commit messages when repository rules do not specify one."
+        },
+        "commitmuse.commitRuleSource": {
+          "type": "string",
+          "default": "alibaba",
+          "description": "Commit rule source. Use alibaba or file:<relative path>."
+        },
+        "commitmuse.customPrompt": {
+          "type": "string",
+          "default": "",
+          "description": "Additional custom prompt appended to CommitMuse prompt."
+        },
+        "commitmuse.enableStreaming": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable streaming responses for preview mode when using OpenAI-compatible request format."
+        },
+        "commitmuse.maxDiffBytes": {
+          "type": "number",
+          "default": 120000,
+          "minimum": 10000,
+          "description": "Maximum Git diff size sent to the AI endpoint."
+        },
+        "commitmuse.includeStaged": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include staged changes when generating commit messages."
+        },
+        "commitmuse.includeUnstaged": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include unstaged changes when generating commit messages."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && npm run lint && node esbuild.js",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "npm run check-types && npm run lint && node esbuild.js --production",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.19.18",
+    "@types/vscode": "^1.118.0",
+    "@vscode/test-cli": "^0.0.12",
+    "@vscode/test-electron": "^2.5.2",
+    "esbuild": "^0.27.3",
+    "eslint": "^9.39.3",
+    "npm-run-all": "^4.1.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.56.1"
+  }
+}
